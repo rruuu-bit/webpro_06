@@ -1,0 +1,43 @@
+
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="/public/final.css">
+  <title>MCU作品一覧</title>
+</head>
+<body>
+  <h1>MCU映画・ドラマ時系列管理システム</h1>
+
+  <h2>作品一覧</h2>
+
+<nav>
+  <a href="/mcu?sort=timeline">時系列順</a> |
+  <a href="/mcu?sort=release">公開順</a> |
+  <a href="/mcu?sort=phase">フェーズ別</a>
+</nav>
+
+  <table>
+    <tr>
+      <th>ID</th>
+      <th>作品名</th>
+      <th>種別</th>
+      <th>公開年</th>
+      <th>フェーズ</th>
+    </tr>
+
+    <% for (let row of data) { %>
+      <tr>
+        <td><%= row.id %></td>
+        <td><a href="/mcu/<%= row.id %>"><%= row.title %></a></td>
+        <td><%= row.type %></td>
+        <td><%= row.release_year %></td>
+        <td><%= row.phase %></td>
+      </tr>
+    <% } %>
+  </table>
+<a href="/mcu/create">作品を追加</a>
+  <a href="/">トップページに戻る</a>
+</body>
+</html>

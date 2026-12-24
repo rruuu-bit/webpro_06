@@ -1,0 +1,40 @@
+
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="/public/final.css">
+  <title><%= data.title %></title>
+</head>
+<body>
+  <h1><%= data.title %></h1>
+
+  <% if (deleting) { %>
+    <h2>この作品を削除しますか？</h2>
+  <% } else { %>
+    <h2>作品詳細</h2>
+  <% } %>
+
+  <table>
+    <tr><th>項目</th><th>内容</th></tr>
+    <tr><td>ID</td><td><%= data.id %></td></tr>
+    <tr><td>作品名</td><td><%= data.title %></td></tr>
+    <tr><td>種別</td><td><%= data.type %></td></tr>
+    <tr><td>公開年</td><td><%= data.release_year %></td></tr>
+    <tr><td>公開順</td><td><%= data.release_order %></td></tr>
+    <tr><td>時系列順</td><td><%= data.timeline_order %></td></tr>
+    <tr><td>フェーズ</td><td><%= data.phase %></td></tr>
+  </table>
+  <% if (deleting) { %>
+    <form action="/mcu/delete/<%= data.id %>" method="POST">
+      <input class="delete" type="submit" value="削除する">
+      <a href="/mcu/<%= data.id %>">キャンセル</a>
+    </form>
+  <% } else { %>
+    <a href="/mcu/edit/<%= data.id %>">作品情報を編集</a>
+    <a class="delete" href="/mcu/delete/<%= data.id %>">作品を削除</a>
+  <% } %>
+  <a href="/mcu">作品一覧に戻る</a>
+</body>
+</html>

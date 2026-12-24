@@ -1,0 +1,50 @@
+
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="/public/final.css">
+  <title>MCU作品情報の編集</title>
+</head>
+<body>
+  <h1>作品情報の編集</h1>
+
+  <form action="/mcu/update/<%= data.id %>" method="POST">
+    <p>
+      作品名：
+      <input type="text" name="title" value="<%= data.title %>" required>
+    </p>
+
+    <p>
+      種別：
+      <label><input type="radio" name="type" value="映画"<% if (data.type === "映画") { %> checked<% } %>>映画</label>
+      <label><input type="radio" name="type" value="ドラマ"<% if (data.type === "ドラマ") { %> checked<% } %>>ドラマ</label>
+    </p>
+
+    <p>
+      公開年：
+      <input type="number" name="release_year" value="<%= data.release_year %>" required>
+    </p>
+
+    <p>
+      公開順：
+      <input type="number" name="release_order" value="<%= data.release_order %>" min="1" required>
+    </p>
+
+    <p>
+      時系列順：
+      <input type="number" name="timeline_order" value="<%= data.timeline_order %>" min="1" required>
+    </p>
+
+    <p>
+      フェーズ：
+      <input type="number" name="phase" value="<%= data.phase %>" min="1" required>
+    </p>
+
+    <input type="submit" value="更新">
+  </form>
+
+  <a href="/mcu/<%= data.id %>">キャンセル</a>
+</body>
+</html>

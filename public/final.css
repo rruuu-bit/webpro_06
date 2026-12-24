@@ -1,0 +1,121 @@
+body {
+  max-width: 960px;
+  margin: 32px auto;
+  padding: 0 16px;
+  background-color: #f4f5f7;
+  color: #202631;
+  font-family: sans-serif;
+  line-height: 1.6;
+}
+
+h1 {
+  padding: 10px 16px;
+  border-left: 6px solid #cf2337;
+  background-color: #202631;
+  color: white;
+  font-size: 24px;
+}
+
+h2 {
+  font-size: 20px;
+}
+
+a {
+  color: #164e85;
+}
+
+a:hover {
+  color: #af1428;
+}
+
+body > a {
+  display: inline-block;
+  margin: 10px 16px 10px 0;
+}
+
+nav {
+  margin-bottom: 16px;
+}
+
+nav a {
+  display: inline-block;
+  padding: 6px;
+  font-weight: bold;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  background-color: white;
+  margin-bottom: 16px;
+}
+
+th, td {
+  padding: 10px;
+  text-align: left;
+  border-bottom: 1px solid #d6dbe1;
+}
+
+th {
+  background-color: #364151;
+  color: white;
+  white-space: nowrap;
+}
+
+tr:nth-child(even) {
+  background-color: #e9edf2;
+}
+
+form {
+  background-color: white;
+  padding: 20px;
+}
+
+form p {
+  margin: 0 0 16px;
+}
+
+input {
+  font: inherit;
+}
+
+input[type="text"], input[type="number"] {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 480px;
+  padding: 6px;
+  border: 1px solid #88919c;
+}
+
+label {
+  margin-right: 12px;
+}
+
+input[type="submit"] {
+  background-color: #164e85;
+  color: white;
+  border: none;
+  padding: 8px 24px;
+  margin-right: 12px;
+  cursor: pointer;
+}
+
+.delete {
+  color: #af1428;
+}
+
+input.delete {
+  background-color: #af1428;
+}
+
+@media (max-width: 600px) {
+  h1 {
+    font-size: 19px;
+  }
+
+  th, td {
+    padding: 6px 3px;
+    font-size: 14px;
+  }
+}
