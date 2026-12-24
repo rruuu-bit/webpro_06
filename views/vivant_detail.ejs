@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <title>人物詳細</title>
+</head>
+<body>
+  <h1>人物詳細</h1>
+  <table>
+    <tr><th>人物名</th><td><%= character.name %></td></tr>
+    <tr><th>演じた俳優</th><td><%= character.actor %></td></tr>
+    <tr><th>所属</th><td><%= character.affiliation %></td></tr>
+    <tr><th>人物紹介</th><td><%= character.description %></td></tr>
+  </table>
+  <p><a href="/vivant/edit/<%= character.id %>">人物情報を編集</a></p>
+  <p><a href="/vivant/delete/<%= character.id %>">登場人物を削除</a></p>
+  <a href="/vivant">一覧に戻る</a>
+</body>
+</html>

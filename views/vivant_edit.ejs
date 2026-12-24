@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <title>人物情報の編集</title>
+</head>
+<body>
+  <h1>人物情報の編集</h1>
+  <form action="/vivant/update/<%= character.id %>" method="POST">
+    <p><label>人物名<br>
+      <input type="text" name="name" value="<%= character.name %>" required>
+    </label></p>
+    <p><label>演じた俳優<br>
+      <input type="text" name="actor" value="<%= character.actor %>" required>
+    </label></p>
+    <p><label>所属<br>
+      <input type="text" name="affiliation" value="<%= character.affiliation %>" required>
+    </label></p>
+    <p><label>人物紹介<br>
+      <textarea name="description" required><%= character.description %></textarea>
+    </label></p>
+    <input type="submit" value="更新">
+    <a href="/vivant/<%= character.id %>">キャンセル</a>
+  </form>
+</body>
+</html>

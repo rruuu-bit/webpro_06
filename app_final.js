@@ -47,7 +47,10 @@ app.get("/", (req, res) => {
 // MCUの作品一覧
 
 app.get("/mcu", (req, res) => {
-  const sort = req.query.sort;
+  let sort = "timeline";
+  if (typeof req.query.sort == "string") {
+    sort = req.query.sort;
+  }
   const data = [];
   for (let row of mcu) {
     data.push(row);
@@ -60,10 +63,10 @@ app.get("/mcu", (req, res) => {
       const right = data[i + 1];
       let swap = false;
 
-      if (sort === "release") {
+      if (sort == "release") {
         swap = left.release_order > right.release_order;
-      } else if (sort === "phase") {
-        if (left.phase === right.phase) {
+      } else if (sort == "phase") {
+        if (left.phase == right.phase) {
           swap = left.release_order > right.release_order;
         } else {
           swap = left.phase > right.phase;
@@ -117,7 +120,7 @@ app.post("/mcu", (req, res) => {
 // IDに一致する作品の位置を返す
 function getMcuIndex(id) {
   for (let i = 0; i < mcu.length; i++) {
-    if (mcu[i].id === id) {
+    if (mcu[i].id == id) {
       return i;
     }
   }
@@ -129,7 +132,7 @@ app.get("/mcu/:id", (req, res) => {
   const id = Number(req.params.id);
   const index = getMcuIndex(id);
 
-  if (index === -1) {
+  if (index == -1) {
     return res.status(404).send("作品が見つかりません");
   }
 
@@ -140,7 +143,7 @@ app.get("/mcu/edit/:id", (req, res) => {
   const id = Number(req.params.id);
   const index = getMcuIndex(id);
 
-  if (index === -1) {
+  if (index == -1) {
     return res.status(404).send("作品が見つかりません");
   }
 
@@ -152,7 +155,7 @@ app.post("/mcu/update/:id", (req, res) => {
   const id = Number(req.params.id);
   const index = getMcuIndex(id);
 
-  if (index === -1) {
+  if (index == -1) {
     return res.status(404).send("作品が見つかりません");
   }
 
@@ -171,7 +174,7 @@ app.get("/mcu/delete/:id", (req, res) => {
   const id = Number(req.params.id);
   const index = getMcuIndex(id);
 
-  if (index === -1) {
+  if (index == -1) {
     return res.status(404).send("作品が見つかりません");
   }
 
@@ -183,13 +186,528 @@ app.post("/mcu/delete/:id", (req, res) => {
   const id = Number(req.params.id);
   const index = getMcuIndex(id);
 
-  if (index === -1) {
+  if (index == -1) {
     return res.status(404).send("作品が見つかりません");
   }
 
   mcu.splice(index, 1);
 
   res.redirect("/mcu");
+});
+
+// NBAの選手とシーズン成績
+const players = [];
+const seasons = [];
+const stats = [
+  { key: "pts", label: "得点", code: "PTS" },
+  { key: "reb", label: "リバウンド", code: "REB" },
+  { key: "ast", label: "アシスト", code: "AST" },
+  { key: "stl", label: "スティール", code: "STL" },
+  { key: "blk", label: "ブロック", code: "BLK" },
+  { key: "fg3m", label: "3ポイントシュート成功数", code: "3PM" }
+];
+
+function nbaError(res, status, message) {
+  res.status(status).render("nba_error", { message: message });
+}
+
+function getPlayer(id) {
+  for (let player of players) {
+    if (player.id == Number(id)) {
+      return player;
+    }
+  }
+  return false;
+}
+
+function getSeasonIndex(id, year) {
+  for (let i = 0; i < seasons.length; i++) {
+    if (seasons[i].player_id == id) {
+      if (seasons[i].year == year) {
+        return i;
+      }
+    }
+  }
+  return -1;
+}
+
+// 数字だけで書かれた整数を確認する
+function validNumber(value, minimum) {
+  if (typeof value != "string") {
+    return false;
+  }
+  if (value == "") {
+    return false;
+  }
+  for (let digit of value) {
+    if (digit < "0") {
+      return false;
+    }
+    if (digit > "9") {
+      return false;
+    }
+  }
+  // JavaScriptで整数を1ずつ正確に区別できる上限
+  const maxInteger = 9007199254740991;
+  const number = Number(value);
+  if (number < minimum) {
+    return false;
+  }
+  return number <= maxInteger;
+}
+
+// 隣同士を比べて並べ替える．同じ値なら元の順序を保つ
+function sortNbaRows(rows, order) {
+  for (let end = rows.length - 1; end > 0; end--) {
+    for (let i = 0; i < end; i++) {
+      const left = rows[i];
+      const right = rows[i + 1];
+      let swap = false;
+      if (order == "total") {
+        swap = left.total < right.total;
+      } else if (order == "start") {
+        swap = left.start < right.start;
+      } else if (order == "year") {
+        swap = left.year > right.year;
+      }
+      if (swap) {
+        rows[i] = right;
+        rows[i + 1] = left;
+      }
+    }
+  }
+}
+
+// 年代内に出場記録がある選手だけを集計する
+function makeRanking(decade, key) {
+  const rows = [];
+  for (let player of players) {
+    let total = 0;
+    let played = false;
+    for (let season of seasons) {
+      if (season.player_id == player.id) {
+        if (season.year >= decade) {
+          if (season.year < decade + 10) {
+            if (key == "pts") {
+              total = total + season.pts;
+            } else if (key == "reb") {
+              total = total + season.reb;
+            } else if (key == "ast") {
+              total = total + season.ast;
+            } else if (key == "stl") {
+              total = total + season.stl;
+            } else if (key == "blk") {
+              total = total + season.blk;
+            } else if (key == "fg3m") {
+              total = total + season.fg3m;
+            }
+            played = true;
+          }
+        }
+      }
+    }
+    if (played) {
+      rows.push({ id: player.id, name: player.name, total: total });
+    }
+  }
+
+  // 選手はID順に登録されているので，同点のときは入れ替えない
+  sortNbaRows(rows, "total");
+  for (let i = 0; i < rows.length; i++) {
+    rows[i].rank = i + 1;
+    if (i > 0) {
+      if (rows[i].total == rows[i - 1].total) {
+        rows[i].rank = rows[i - 1].rank;
+      }
+    }
+  }
+  return rows;
+}
+
+// 開始年の一の位を引く．2019年なら2019 - 9で2010年代になる
+function getDecade(year) {
+  let lastDigit = 0;
+  for (let digit of "" + year) {
+    lastDigit = Number(digit);
+  }
+  return year - lastDigit;
+}
+
+app.get("/nba", (req, res) => {
+  const decades = [];
+  for (let season of seasons) {
+    const start = getDecade(season.year);
+    let registered = false;
+    for (let decade of decades) {
+      if (decade.start == start) {
+        registered = true;
+      }
+    }
+    if (registered == false) {
+      decades.push({ start: start });
+    }
+  }
+  sortNbaRows(decades, "start");
+  let decade = 0;
+  if (decades.length > 0) {
+    decade = decades[0].start;
+  }
+  if (typeof req.query.decade != "undefined") {
+    if (validNumber(req.query.decade, 0) == false) {
+      return nbaError(res, 400, "年代には2010のように10の倍数を指定してください。");
+    }
+    if (getDecade(Number(req.query.decade)) != Number(req.query.decade)) {
+      return nbaError(res, 400, "年代には2010のように10の倍数を指定してください。");
+    }
+    decade = Number(req.query.decade);
+  }
+  let selected = stats[0];
+  if (typeof req.query.stat != "undefined") {
+    if (typeof req.query.stat != "string") {
+      return nbaError(res, 400, "成績項目は一覧の6項目から選んでください。");
+    }
+    let found = false;
+    for (let stat of stats) {
+      if (stat.key == req.query.stat) {
+        selected = stat;
+        found = true;
+      }
+    }
+    if (found == false) {
+      return nbaError(res, 400, "成績項目は一覧の6項目から選んでください。");
+    }
+  }
+  res.render("nba_ranking", {
+    decades: decades, decade: decade, stats: stats, selected: selected,
+    rows: makeRanking(decade, selected.key)
+  });
+});
+
+// 選手情報
+app.get("/nba/players", (req, res) => {
+  res.render("nba_players", { players: players });
+});
+
+app.get("/nba/create", (req, res) => {
+  res.render("nba_player", { player: false });
+});
+
+function playerName(value) {
+  if (typeof value != "string") {
+    return "";
+  }
+  return value.trim();
+}
+
+app.post("/nba", (req, res) => {
+  const name = playerName(req.body.name);
+  if (name == "") {
+    return nbaError(res, 400, "選手名を入力してください。");
+  }
+  let id = 1;
+  for (let player of players) {
+    if (player.id >= id) {
+      id = player.id + 1;
+    }
+  }
+  players.push({ id: id, name: name });
+  res.redirect("/nba/players");
+});
+
+// 正の数と0を四捨五入する
+function roundNbaNumber(value) {
+  const fraction = value % 1;
+  const integer = value - fraction;
+  if (fraction >= 0.5) {
+    return integer + 1;
+  }
+  return integer;
+}
+
+// 10倍して四捨五入し，整数部分と小数部分を分けて表示する
+function nbaAverage(total, games) {
+  const average = roundNbaNumber(total * 10 / games) / 10;
+  const fraction = average % 1;
+  const integer = average - fraction;
+  const digit = roundNbaNumber(fraction * 10);
+  return integer + "." + digit;
+}
+
+// 全シーズンを開始年の古い順に並べる
+function playerSeasons(id) {
+  const rows = [];
+  for (let season of seasons) {
+    if (season.player_id == id) {
+      rows.push(season);
+    }
+  }
+  sortNbaRows(rows, "year");
+  return rows;
+}
+
+app.get("/nba/:id", (req, res) => {
+  const player = getPlayer(req.params.id);
+  if (player == false) {
+    return nbaError(res, 404, "選手が見つかりません。");
+  }
+  res.render("nba_detail", { player: player, rows: playerSeasons(player.id), stats: stats, average: nbaAverage });
+});
+
+app.get("/nba/edit/:id", (req, res) => {
+  const player = getPlayer(req.params.id);
+  if (player == false) {
+    return nbaError(res, 404, "選手が見つかりません。");
+  }
+  res.render("nba_player", { player: player });
+});
+
+app.post("/nba/update/:id", (req, res) => {
+  const player = getPlayer(req.params.id);
+  if (player == false) {
+    return nbaError(res, 404, "選手が見つかりません。");
+  }
+  const name = playerName(req.body.name);
+  if (name == "") {
+    return nbaError(res, 400, "選手名を入力してください。");
+  }
+  player.name = name;
+  res.redirect("/nba/" + player.id);
+});
+
+app.get("/nba/delete/:id", (req, res) => {
+  const player = getPlayer(req.params.id);
+  if (player == false) {
+    return nbaError(res, 404, "選手が見つかりません。");
+  }
+  res.render("nba_delete", { player: player, count: playerSeasons(player.id).length, season: false });
+});
+
+app.post("/nba/delete/:id", (req, res) => {
+  const player = getPlayer(req.params.id);
+  if (player == false) {
+    return nbaError(res, 404, "選手が見つかりません。");
+  }
+  // 削除で位置がずれるので後ろから調べる
+  for (let i = seasons.length - 1; i >= 0; i--) {
+    if (seasons[i].player_id == player.id) {
+      seasons.splice(i, 1);
+    }
+  }
+  for (let i = 0; i < players.length; i++) {
+    if (players[i].id == player.id) {
+      players.splice(i, 1);
+      return res.redirect("/nba/players");
+    }
+  }
+});
+
+// シーズン成績の登録・編集
+app.get("/nba/:id/seasons/create", (req, res) => {
+  const player = getPlayer(req.params.id);
+  if (player == false) {
+    return nbaError(res, 404, "選手が見つかりません。");
+  }
+  res.render("nba_season", { player: player, season: false });
+});
+
+app.get("/nba/:id/seasons/edit/:year", (req, res) => {
+  const player = getPlayer(req.params.id);
+  const index = getSeasonIndex(Number(req.params.id), Number(req.params.year));
+  if (player == false) {
+    return nbaError(res, 404, "対象のシーズン成績が見つかりません。");
+  }
+  if (index == -1) {
+    return nbaError(res, 404, "対象のシーズン成績が見つかりません。");
+  }
+  res.render("nba_season", { player: player, season: seasons[index] });
+});
+
+// 新規登録は -1，更新は変更前の配列の位置を渡す
+function saveSeason(req, res, index) {
+  const id = Number(req.params.id);
+  if (getPlayer(id) == false) {
+    return nbaError(res, 404, "選手が見つかりません。");
+  }
+  if (validNumber(req.body.year, 1) == false) {
+    return nbaError(res, 400, "開始年は1以上の整数で入力してください。");
+  }
+  if (validNumber(req.body.games, 1) == false) {
+    return nbaError(res, 400, "出場試合数は1以上の整数で入力してください。");
+  }
+  const year = Number(req.body.year);
+  const duplicate = getSeasonIndex(id, year);
+  if (duplicate != -1) {
+    if (duplicate != index) {
+      return nbaError(res, 400, "この選手の指定した開始年の成績は登録済みです。");
+    }
+  }
+
+  if (validNumber(req.body.pts, 0) == false) {
+    return nbaError(res, 400, "得点は0以上の整数で入力してください。");
+  }
+  if (validNumber(req.body.reb, 0) == false) {
+    return nbaError(res, 400, "リバウンドは0以上の整数で入力してください。");
+  }
+  if (validNumber(req.body.ast, 0) == false) {
+    return nbaError(res, 400, "アシストは0以上の整数で入力してください。");
+  }
+  if (validNumber(req.body.stl, 0) == false) {
+    return nbaError(res, 400, "スティールは0以上の整数で入力してください。");
+  }
+  if (validNumber(req.body.blk, 0) == false) {
+    return nbaError(res, 400, "ブロックは0以上の整数で入力してください。");
+  }
+  if (validNumber(req.body.fg3m, 0) == false) {
+    return nbaError(res, 400, "3ポイントシュート成功数は0以上の整数で入力してください。");
+  }
+
+  const record = {
+    player_id: id,
+    year: year,
+    games: Number(req.body.games),
+    pts: Number(req.body.pts),
+    reb: Number(req.body.reb),
+    ast: Number(req.body.ast),
+    stl: Number(req.body.stl),
+    blk: Number(req.body.blk),
+    fg3m: Number(req.body.fg3m)
+  };
+
+  if (index == -1) {
+    seasons.push(record);
+  } else {
+    seasons[index] = record;
+  }
+  res.redirect("/nba/" + id);
+}
+
+app.post("/nba/:id/seasons", (req, res) => {
+  saveSeason(req, res, -1);
+});
+
+app.post("/nba/:id/seasons/update/:year", (req, res) => {
+  const index = getSeasonIndex(Number(req.params.id), Number(req.params.year));
+  if (index == -1) {
+    return nbaError(res, 404, "対象のシーズン成績が見つかりません。");
+  }
+  saveSeason(req, res, index);
+});
+
+// シーズン成績の削除
+app.get("/nba/:id/seasons/delete/:year", (req, res) => {
+  const player = getPlayer(req.params.id);
+  const index = getSeasonIndex(Number(req.params.id), Number(req.params.year));
+  if (player == false) {
+    return nbaError(res, 404, "対象のシーズン成績が見つかりません。");
+  }
+  if (index == -1) {
+    return nbaError(res, 404, "対象のシーズン成績が見つかりません。");
+  }
+  res.render("nba_delete", { player: player, season: seasons[index] });
+});
+
+app.post("/nba/:id/seasons/delete/:year", (req, res) => {
+  const id = Number(req.params.id);
+  const index = getSeasonIndex(id, Number(req.params.year));
+  if (index == -1) {
+    return nbaError(res, 404, "対象のシーズン成績が見つかりません。");
+  }
+  seasons.splice(index, 1);
+  res.redirect("/nba/" + id);
+});
+
+// VIVANTの登場人物
+const characters = [];
+
+function getCharacterIndex(id) {
+  for (let i = 0; i < characters.length; i++) {
+    if (characters[i].id == id) {
+      return i;
+    }
+  }
+  return -1;
+}
+
+app.get("/vivant", (req, res) => {
+  res.render("vivant_list", { characters: characters });
+});
+
+app.get("/vivant/create", (req, res) => {
+  res.render("vivant_create");
+});
+
+app.post("/vivant", (req, res) => {
+  let id = 1;
+  for (let character of characters) {
+    if (character.id >= id) {
+      id = character.id + 1;
+    }
+  }
+
+  characters.push({
+    id: id,
+    name: req.body.name,
+    actor: req.body.actor,
+    affiliation: req.body.affiliation,
+    description: req.body.description
+  });
+  res.redirect("/vivant");
+});
+
+app.get("/vivant/:id", (req, res) => {
+  const id = Number(req.params.id);
+  const index = getCharacterIndex(id);
+  if (index == -1) {
+    return res.status(404).send("登場人物が見つかりません");
+  }
+
+  res.render("vivant_detail", { character: characters[index] });
+});
+
+app.get("/vivant/edit/:id", (req, res) => {
+  const id = Number(req.params.id);
+  const index = getCharacterIndex(id);
+  if (index == -1) {
+    return res.status(404).send("登場人物が見つかりません");
+  }
+
+  res.render("vivant_edit", { character: characters[index] });
+});
+
+app.post("/vivant/update/:id", (req, res) => {
+  const id = Number(req.params.id);
+  const index = getCharacterIndex(id);
+  if (index == -1) {
+    return res.status(404).send("登場人物が見つかりません");
+  }
+
+  const character = characters[index];
+  character.name = req.body.name;
+  character.actor = req.body.actor;
+  character.affiliation = req.body.affiliation;
+  character.description = req.body.description;
+  res.redirect("/vivant");
+});
+
+app.get("/vivant/delete/:id", (req, res) => {
+  const id = Number(req.params.id);
+  const index = getCharacterIndex(id);
+  if (index == -1) {
+    return res.status(404).send("登場人物が見つかりません");
+  }
+
+  res.render("vivant_delete", { character: characters[index] });
+});
+
+app.post("/vivant/delete/:id", (req, res) => {
+  const id = Number(req.params.id);
+  const index = getCharacterIndex(id);
+  if (index == -1) {
+    return res.status(404).send("登場人物が見つかりません");
+  }
+
+  characters.splice(index, 1);
+  res.redirect("/vivant");
 });
 
 app.listen(8080, () => {

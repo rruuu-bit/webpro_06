@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <title>NBA年代別スタッツランキングシステム</title>
+</head>
+<body>
+  <h1>NBA年代別スタッツランキングシステム</h1>
+  <p><a href="/nba/players">選手を管理</a>　<a href="/">トップページに戻る</a></p>
+  <% if (decades.length > 0) { %>
+    <form action="/nba" method="GET">
+      <p>年代（シーズン開始年）<br>
+        <% for (let item of decades) { %>
+          <label><input type="radio" name="decade" value="<%= item.start %>" <% if (item.start == decade) { %>checked<% } %>><%= item.start %>年代</label>
+        <% } %>
+      </p>
+      <p>レギュラーシーズンの累計<br>
+        <% for (let stat of stats) { %>
+          <label><input type="radio" name="stat" value="<%= stat.key %>" <% if (stat.key == selected.key) { %>checked<% } %>><%= stat.label %></label>
+        <% } %>
+      </p>
+      <input type="submit" value="表示">
+    </form>
+    <h2><%= decade %>年代の累計<%= selected.label %>（<%= selected.code %>）</h2>
+  <% } %>
+  <% if (rows.length == 0) { %>
+    <p>成績が登録されていません</p>
+    <a href="/nba/players">選手一覧から成績を追加</a>
+  <% } else { %>
+    <table>
+      <tr><th>順位</th><th>選手名</th><th>累計（<%= selected.code %>）</th></tr>
+      <% for (let row of rows) { %>
+        <tr>
+          <td><%= row.rank %>位</td>
+          <td><a href="/nba/<%= row.id %>"><%= row.name %></a></td>
+          <td><%= row.total %></td>
+        </tr>
+      <% } %>
+    </table>
+  <% } %>
+</body>
+</html>

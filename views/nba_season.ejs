@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <title>シーズン成績の登録・編集</title>
+</head>
+<body>
+  <h1>シーズン成績の登録・編集</h1>
+  <h2><%= player.name %>（ID <%= player.id %>）</h2>
+  <p>レギュラーシーズンの合計を入力してください。移籍した場合は各チームの成績を合算してください。</p>
+  <% if (season) { %>
+    <form action="/nba/<%= player.id %>/seasons/update/<%= season.year %>" method="POST">
+  <% } else { %>
+    <form action="/nba/<%= player.id %>/seasons" method="POST">
+  <% } %>
+    <p><label>シーズン開始年（2019–20なら2019）
+      <input type="number" name="year" min="1" value="<% if (season) { %><%= season.year %><% } %>" required>
+    </label></p>
+    <p><label>出場試合数
+      <input type="number" name="games" min="1" value="<% if (season) { %><%= season.games %><% } %>" required>
+    </label></p>
+    <p><label>得点（PTS）
+      <input type="number" name="pts" min="0" value="<% if (season) { %><%= season.pts %><% } %>" required>
+    </label></p>
+    <p><label>リバウンド（REB）
+      <input type="number" name="reb" min="0" value="<% if (season) { %><%= season.reb %><% } %>" required>
+    </label></p>
+    <p><label>アシスト（AST）
+      <input type="number" name="ast" min="0" value="<% if (season) { %><%= season.ast %><% } %>" required>
+    </label></p>
+    <p><label>スティール（STL）
+      <input type="number" name="stl" min="0" value="<% if (season) { %><%= season.stl %><% } %>" required>
+    </label></p>
+    <p><label>ブロック（BLK）
+      <input type="number" name="blk" min="0" value="<% if (season) { %><%= season.blk %><% } %>" required>
+    </label></p>
+    <p><label>3ポイントシュート成功数（3PM）
+      <input type="number" name="fg3m" min="0" value="<% if (season) { %><%= season.fg3m %><% } %>" required>
+    </label></p>
+    <% if (season) { %>
+      <input type="submit" value="更新">
+    <% } else { %>
+      <input type="submit" value="登録">
+    <% } %>
+    <a href="/nba/<%= player.id %>">キャンセル</a>
+  </form>
+</body>
+</html>

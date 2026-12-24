@@ -3,8 +3,6 @@
 <html lang="ja">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <link rel="stylesheet" href="/public/final.css">
   <title>MCU作品情報の編集</title>
 </head>
 <body>
@@ -18,8 +16,8 @@
 
     <p>
       種別：
-      <label><input type="radio" name="type" value="映画"<% if (data.type === "映画") { %> checked<% } %>>映画</label>
-      <label><input type="radio" name="type" value="ドラマ"<% if (data.type === "ドラマ") { %> checked<% } %>>ドラマ</label>
+      <label><input type="radio" name="type" value="映画"<% if (data.type == "映画") { %> checked<% } %>>映画</label>
+      <label><input type="radio" name="type" value="ドラマ"<% if (data.type == "ドラマ") { %> checked<% } %>>ドラマ</label>
     </p>
 
     <p>

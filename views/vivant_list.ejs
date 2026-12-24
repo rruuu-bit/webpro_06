@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <title>VIVANT登場人物一覧システム</title>
+</head>
+<body>
+  <h1>VIVANT登場人物一覧システム</h1>
+  <h2>登場人物一覧</h2>
+  <% if (characters.length == 0) { %>
+    <p>登場人物が登録されていません</p>
+  <% } else { %>
+    <table>
+      <tr><th>人物名</th><th>演じた俳優</th><th>所属</th></tr>
+      <% for (let character of characters) { %>
+        <tr>
+          <td><a href="/vivant/<%= character.id %>"><%= character.name %></a></td>
+          <td><%= character.actor %></td>
+          <td><%= character.affiliation %></td>
+        </tr>
+      <% } %>
+    </table>
+  <% } %>
+  <p><a href="/vivant/create">登場人物を追加</a></p>
+  <a href="/">トップページに戻る</a>
+</body>
+</html>

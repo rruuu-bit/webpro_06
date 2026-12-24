@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <title>登場人物の削除確認</title>
+</head>
+<body>
+  <h1>登場人物の削除確認</h1>
+  <p>この登場人物を削除しますか？</p>
+  <table>
+    <tr><th>人物名</th><td><%= character.name %></td></tr>
+    <tr><th>演じた俳優</th><td><%= character.actor %></td></tr>
+    <tr><th>所属</th><td><%= character.affiliation %></td></tr>
+  </table>
+  <form action="/vivant/delete/<%= character.id %>" method="POST">
+    <input type="submit" value="削除する">
+    <a href="/vivant/<%= character.id %>">キャンセル</a>
+  </form>
+</body>
+</html>

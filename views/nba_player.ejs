@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <title>選手情報の登録・編集</title>
+</head>
+<body>
+  <h1>選手情報の登録・編集</h1>
+  <% if (player) { %>
+    <h2>選手情報を編集（ID <%= player.id %>）</h2>
+    <form action="/nba/update/<%= player.id %>" method="POST">
+  <% } else { %>
+    <h2>選手を追加</h2>
+    <form action="/nba" method="POST">
+  <% } %>
+    <p><label>選手名
+      <input type="text" name="name" value="<% if (player) { %><%= player.name %><% } %>" required>
+    </label></p>
+    <% if (player) { %>
+      <input type="submit" value="更新">
+      <a href="/nba/<%= player.id %>">キャンセル</a>
+    <% } else { %>
+      <input type="submit" value="登録">
+      <a href="/nba/players">キャンセル</a>
+    <% } %>
+  </form>
+</body>
+</html>

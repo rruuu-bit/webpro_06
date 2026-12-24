@@ -3,8 +3,6 @@
 <html lang="ja">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <link rel="stylesheet" href="/public/final.css">
   <title><%= data.title %></title>
 </head>
 <body>
@@ -28,12 +26,12 @@
   </table>
   <% if (deleting) { %>
     <form action="/mcu/delete/<%= data.id %>" method="POST">
-      <input class="delete" type="submit" value="削除する">
+      <input type="submit" value="削除する">
       <a href="/mcu/<%= data.id %>">キャンセル</a>
     </form>
   <% } else { %>
     <a href="/mcu/edit/<%= data.id %>">作品情報を編集</a>
-    <a class="delete" href="/mcu/delete/<%= data.id %>">作品を削除</a>
+    <a href="/mcu/delete/<%= data.id %>">作品を削除</a>
   <% } %>
   <a href="/mcu">作品一覧に戻る</a>
 </body>

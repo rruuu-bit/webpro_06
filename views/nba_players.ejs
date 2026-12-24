@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <title>選手一覧</title>
+</head>
+<body>
+  <h1>選手一覧</h1>
+  <p><a href="/nba/create">選手を追加</a>　<a href="/nba">ランキングに戻る</a></p>
+  <% if (players.length == 0) { %>
+    <p>選手が登録されていません。「選手を追加」から登録してください。</p>
+  <% } else { %>
+    <p>選手名をクリックすると、シーズン成績を確認・登録できます。</p>
+    <table>
+      <tr><th>ID</th><th>選手名</th></tr>
+      <% for (let player of players) { %>
+        <tr>
+          <td><%= player.id %></td>
+          <td><a href="/nba/<%= player.id %>"><%= player.name %></a></td>
+        </tr>
+      <% } %>
+    </table>
+  <% } %>
+</body>
+</html>

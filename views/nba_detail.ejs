@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <title>選手詳細</title>
+</head>
+<body>
+  <h1>選手詳細</h1>
+  <p>
+    <a href="/nba">ランキングに戻る</a>
+    <a href="/nba/players">選手一覧に戻る</a>
+  </p>
+  <h2><%= player.name %>（ID <%= player.id %>）</h2>
+  <a href="/nba/edit/<%= player.id %>">選手情報を編集</a>
+  <a href="/nba/delete/<%= player.id %>">選手を削除</a>
+  <h2>シーズン別の1試合平均</h2>
+  <% if (rows.length == 0) { %>
+    <p>成績が登録されていません。</p>
+  <% } else { %>
+    <table>
+      <tr>
+        <th>シーズン</th><th>出場試合数</th>
+        <% for (let stat of stats) { %>
+          <th><%= stat.code %></th>
+        <% } %>
+        <th>操作</th>
+      </tr>
+      <% for (let row of rows) { %>
+        <tr>
+          <td><%= row.year %>–<%= row.year + 1 %></td>
+          <td><%= row.games %></td>
+          <td><%= average(row.pts, row.games) %></td>
+          <td><%= average(row.reb, row.games) %></td>
+          <td><%= average(row.ast, row.games) %></td>
+          <td><%= average(row.stl, row.games) %></td>
+          <td><%= average(row.blk, row.games) %></td>
+          <td><%= average(row.fg3m, row.games) %></td>
+          <td>
+            <a href="/nba/<%= player.id %>/seasons/edit/<%= row.year %>">編集</a>
+            <a href="/nba/<%= player.id %>/seasons/delete/<%= row.year %>">削除</a>
+          </td>
+        </tr>
+      <% } %>
+    </table>
+    <p>
+      <% for (let stat of stats) { %>
+        <%= stat.code %>：<%= stat.label %>　
+      <% } %>
+    </p>
+  <% } %>
+  <a href="/nba/<%= player.id %>/seasons/create">成績を追加</a>
+</body>
+</html>

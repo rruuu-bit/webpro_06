@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <title>削除の確認</title>
+</head>
+<body>
+  <h1>削除の確認</h1>
+  <h2><%= player.name %>（ID <%= player.id %>）</h2>
+  <% if (season) { %>
+    <p><%= season.year %>–<%= season.year + 1 %>シーズンの成績を削除しますか？</p>
+    <form action="/nba/<%= player.id %>/seasons/delete/<%= season.year %>" method="POST">
+  <% } else { %>
+    <p>この選手と登録済みの成績（<%= count %>シーズン）をすべて削除しますか？</p>
+    <form action="/nba/delete/<%= player.id %>" method="POST">
+  <% } %>
+    <input type="submit" value="削除する">
+    <a href="/nba/<%= player.id %>">キャンセル</a>
+  </form>
+</body>
+</html>
