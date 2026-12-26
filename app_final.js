@@ -35,8 +35,13 @@ const mcu = [
 
 ];
 
-  // 以下、残りの作品データ
-
+// 起動時にだけ初期作品の最大IDを調べる
+let nextMcuId = 1;
+for (let row of mcu) {
+  if (row.id >= nextMcuId) {
+    nextMcuId = row.id + 1;
+  }
+}
 
 app.get("/", (req, res) => {
   res.render("final_index");
@@ -93,16 +98,8 @@ app.get("/mcu/create", (req, res) => {
 
 // MCUの新規登録処理
 app.post("/mcu", (req, res) => {
-  let maxId = 0;
-  for (let row of mcu) {
-    if (row.id > maxId) {
-      maxId = row.id;
-    }
-  }
-  const id = maxId + 1;
-
   const newData = {
-    id: id,
+    id: nextMcuId,
     title: req.body.title,
     type: req.body.type,
     release_year: Number(req.body.release_year),
@@ -112,6 +109,7 @@ app.post("/mcu", (req, res) => {
   };
 
   mcu.push(newData);
+  nextMcuId = nextMcuId + 1;
 
   res.redirect("/mcu");
 });
@@ -197,6 +195,7 @@ app.post("/mcu/delete/:id", (req, res) => {
 
 // NBAの選手とシーズン成績
 const players = [];
+let nextPlayerId = 1;
 const seasons = [];
 const stats = [
   { key: "pts", label: "得点", code: "PTS" },
@@ -404,13 +403,8 @@ app.post("/nba", (req, res) => {
   if (name == "") {
     return nbaError(res, 400, "選手名を入力してください。");
   }
-  let id = 1;
-  for (let player of players) {
-    if (player.id >= id) {
-      id = player.id + 1;
-    }
-  }
-  players.push({ id: id, name: name });
+  players.push({ id: nextPlayerId, name: name });
+  nextPlayerId = nextPlayerId + 1;
   res.redirect("/nba/players");
 });
 
@@ -618,6 +612,7 @@ app.post("/nba/:id/seasons/delete/:year", (req, res) => {
 
 // VIVANTの登場人物
 const characters = [];
+let nextCharacterId = 1;
 
 function getCharacterIndex(id) {
   for (let i = 0; i < characters.length; i++) {
@@ -637,20 +632,14 @@ app.get("/vivant/create", (req, res) => {
 });
 
 app.post("/vivant", (req, res) => {
-  let id = 1;
-  for (let character of characters) {
-    if (character.id >= id) {
-      id = character.id + 1;
-    }
-  }
-
   characters.push({
-    id: id,
+    id: nextCharacterId,
     name: req.body.name,
     actor: req.body.actor,
     affiliation: req.body.affiliation,
     description: req.body.description
   });
+  nextCharacterId = nextCharacterId + 1;
   res.redirect("/vivant");
 });
 
