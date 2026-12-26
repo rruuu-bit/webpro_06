@@ -8,6 +8,14 @@ app.set("view engine", "ejs");
 app.use("/public", express.static(__dirname + "/public"));
 app.use(express.urlencoded({ extended: true }));
 
+// 作品名・選手名・人物名の前後の空白を取り除く
+function readName(value) {
+  if (typeof value != "string") {
+    return "";
+  }
+  return value.trim();
+}
+
 const mcu = [
   { id: 1, title: "アイアンマン", type: "映画", release_year: 2008, release_order: 1, timeline_order: 3, phase: 1 },
   { id: 2, title: "キャプテン・アメリカ／ザ・ファースト・アベンジャー", type: "映画", release_year: 2011, release_order: 5, timeline_order: 1, phase: 1 },
@@ -98,9 +106,14 @@ app.get("/mcu/create", (req, res) => {
 
 // MCUの新規登録処理
 app.post("/mcu", (req, res) => {
+  const title = readName(req.body.title);
+  if (title == "") {
+    return res.status(400).send("作品名を入力してください。");
+  }
+
   const newData = {
     id: nextMcuId,
-    title: req.body.title,
+    title: title,
     type: req.body.type,
     release_year: Number(req.body.release_year),
     release_order: Number(req.body.release_order),
@@ -157,8 +170,13 @@ app.post("/mcu/update/:id", (req, res) => {
     return res.status(404).send("作品が見つかりません");
   }
 
+  const title = readName(req.body.title);
+  if (title == "") {
+    return res.status(400).send("作品名を入力してください。");
+  }
+
   const detail = mcu[index];
-  detail.title = req.body.title;
+  detail.title = title;
   detail.type = req.body.type;
   detail.release_year = Number(req.body.release_year);
   detail.release_order = Number(req.body.release_order);
@@ -391,15 +409,8 @@ app.get("/nba/create", (req, res) => {
   res.render("nba_player", { player: false });
 });
 
-function playerName(value) {
-  if (typeof value != "string") {
-    return "";
-  }
-  return value.trim();
-}
-
 app.post("/nba", (req, res) => {
-  const name = playerName(req.body.name);
+  const name = readName(req.body.name);
   if (name == "") {
     return nbaError(res, 400, "選手名を入力してください。");
   }
@@ -460,7 +471,7 @@ app.post("/nba/update/:id", (req, res) => {
   if (player == false) {
     return nbaError(res, 404, "選手が見つかりません。");
   }
-  const name = playerName(req.body.name);
+  const name = readName(req.body.name);
   if (name == "") {
     return nbaError(res, 400, "選手名を入力してください。");
   }
@@ -632,9 +643,14 @@ app.get("/vivant/create", (req, res) => {
 });
 
 app.post("/vivant", (req, res) => {
+  const name = readName(req.body.name);
+  if (name == "") {
+    return res.status(400).send("人物名を入力してください。");
+  }
+
   characters.push({
     id: nextCharacterId,
-    name: req.body.name,
+    name: name,
     actor: req.body.actor,
     affiliation: req.body.affiliation,
     description: req.body.description
@@ -670,8 +686,13 @@ app.post("/vivant/update/:id", (req, res) => {
     return res.status(404).send("登場人物が見つかりません");
   }
 
+  const name = readName(req.body.name);
+  if (name == "") {
+    return res.status(400).send("人物名を入力してください。");
+  }
+
   const character = characters[index];
-  character.name = req.body.name;
+  character.name = name;
   character.actor = req.body.actor;
   character.affiliation = req.body.affiliation;
   character.description = req.body.description;
